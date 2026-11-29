@@ -2,9 +2,13 @@ from contextlib import asynccontextmanager
 
 import mysql.connector
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import settings
 from app.database import get_db, init_pool
 from app.routers import products
+
+API_PREFIX = "/api/v1"
 
 
 @asynccontextmanager
@@ -20,7 +24,18 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-app.include_router(products.router)
+# CORS: lets the separately hosted frontend call this API from the browser.
+# Without it, the browser blocks responses to pages from other origins.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins_list,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
+)
+
+# Business endpoints are versioned: /api/v1/products. A future /api/v2 can
+# change them without breaking clients still on v1.
+app.include_router(products.router, prefix=API_PREFIX)
 
 
 @app.get("/")

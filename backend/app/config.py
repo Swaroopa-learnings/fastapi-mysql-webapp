@@ -16,6 +16,15 @@ class Settings(BaseSettings):
     DB_PASSWORD: str  # no default: must be present in .env (may be empty if root has no password)
     DB_NAME: str = "product_db"
 
+    # Frontend origins allowed to call this API from a browser (CORS).
+    # Comma-separated, e.g. "http://localhost:5500,https://shop.example.com".
+    # An origin is scheme + host + port, so localhost and 127.0.0.1 are different.
+    CORS_ORIGINS: str = "http://localhost:5500,http://127.0.0.1:5500"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
     model_config = SettingsConfigDict(
         env_file=".env",            # read values from .env in the directory you start the server from
         env_file_encoding="utf-8",
