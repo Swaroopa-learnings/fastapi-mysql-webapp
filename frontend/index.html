@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product Admin</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <!-- type="module" lets the JS files use import/export without a build tool -->
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <h1>Product Admin</h1>
+      </div>
+    </header>
+
+    <main class="container">
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <section class="card">
+        <h2 id="form-title">Add product</h2>
+        <!-- novalidate is NOT set: the browser checks required/min/maxlength first,
+             and the API validates again (the server is the real authority). -->
+        <form id="product-form">
+          <div class="row">
+            <label>
+              Name
+              <input name="name" type="text" required maxlength="255" autocomplete="off" />
+            </label>
+            <label class="narrow">
+              Price (€)
+              <input name="price" type="number" required min="0" step="0.01" inputmode="decimal" />
+            </label>
+            <label class="narrow">
+              Status
+              <select name="status">
+                <option value="active">active</option>
+                <option value="inactive">inactive</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Description
+            <textarea name="description" rows="2"></textarea>
+          </label>
+
+          <ul id="form-errors" class="errors" role="alert" hidden></ul>
+
+          <div class="form-buttons">
+            <button type="submit">Save</button>
+            <button type="button" id="cancel-button" class="secondary" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="list-header">
+          <h2>Products</h2>
+          <label class="inline">
+            Status
+            <select id="status-filter">
+              <option value="">All</option>
+              <option value="active">active</option>
+              <option value="inactive">inactive</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th class="num">Price</th>
+                <th>Status</th>
+                <th><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="product-rows"></tbody>
+          </table>
+        </div>
+        <p id="list-message" class="muted" hidden></p>
+
+        <div class="pager">
+          <button type="button" id="prev-page" class="secondary">‹ Prev</button>
+          <span id="page-label">Page 1</span>
+          <button type="button" id="next-page" class="secondary">Next ›</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
