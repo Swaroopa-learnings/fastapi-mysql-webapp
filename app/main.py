@@ -1,0 +1,57 @@
+from contextlib import asynccontextmanager
+
+import mysql.connector
+from fastapi import Depends, FastAPI, HTTPException, status
+
+from app.database import get_db, init_pool
+from app.routers import products
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Runs once when the server starts, before any request is handled.
+    # If MySQL is unreachable or credentials are wrong, this raises and the
+    # server refuses to start.
+    init_pool()
+    yield
+    # Code after `yield` runs on shutdown. Nothing to clean up: the pool has no
+    # public close method, and connections are freed when the process exits.
+
+
+app = FastAPI(lifespan=lifespan)
+
+app.include_router(products.router)
+
+
+@app.get("/")
+def get_hello():
+    return {"message": "Welcome to the FastAPI MySQL web app"}
+
+
+@app.get("/health")
+def health_check():
+    # Is the web server alive? Does not touch the database.
+    return {"status": "ok"}
+
+
+@app.get("/db-health")
+def db_health_check(conn=Depends(get_db)):
+    # Is the database reachable? Runs the cheapest possible query.
+    # Plain `def` (not `async def`) because mysql-connector is blocking;
+    # FastAPI runs plain `def` endpoints in a worker thread.
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT 1")
+        cursor.fetchone()
+        cursor.close()
+    except mysql.connector.Error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database query failed.",
+        )
+    return {"status": "ok", "database": "connected"}
+
+if __name__ == '__main__':
+    import uvicorn
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)
