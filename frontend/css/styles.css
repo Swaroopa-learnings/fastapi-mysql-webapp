@@ -1,18 +1,21 @@
 /* ---- Design tokens: change the look here ---------------------------------- */
 :root {
-  --bg: #f5f6f8;
+  --bg: #f4f6fb;
   --surface: #ffffff;
-  --text: #1f2933;
-  --muted: #616e7c;
-  --border: #d9dee4;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --danger: #c0352b;
-  --success-bg: #e6f4ea;
-  --success-text: #1e6b34;
-  --error-bg: #fdecea;
-  --error-text: #a2271d;
-  --radius: 8px;
+  --text: #1e2433;
+  --muted: #6b7385;
+  --border: #e3e7ef;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef0ff;
+  --danger: #d1342f;
+  --danger-soft: #fdeceb;
+  --success-bg: #e5f6ec;
+  --success-text: #17663a;
+  --error-bg: #fdeceb;
+  --error-text: #a3241f;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.06);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -22,27 +25,79 @@
   box-sizing: border-box;
 }
 
+/* Elements with the `hidden` attribute stay hidden even if a class sets `display`. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
+  min-height: 100vh;
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 20px;
 }
 
 /* ---- Header ---------------------------------------------------------------- */
 .site-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 24px;
+  background: linear-gradient(120deg, #4338ca, #6d28d9);
+  color: #fff;
+  margin-bottom: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  font-weight: 800;
+  font-size: 1.2rem;
 }
 
 .site-header h1 {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   margin: 0;
-  padding: 16px 0;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* ---- Layout: form on the left, list on the right (stacks on small screens) - */
+main.container {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls inside its card instead of widening the page */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding-bottom: 40px;
+}
+
+@media (min-width: 960px) {
+  main.container {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  /* The form stays in view while you scroll a long product list. */
+  main.container > .card:first-of-type {
+    position: sticky;
+    top: 20px;
+  }
 }
 
 /* ---- Cards ----------------------------------------------------------------- */
@@ -50,24 +105,26 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  min-width: 0; /* lets the table scroll inside the card instead of overflowing */
 }
 
 .card h2 {
   font-size: 1.05rem;
-  margin: 0 0 16px;
+  margin: 0 0 18px;
 }
 
 /* ---- Form ------------------------------------------------------------------ */
 label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.875rem;
+  gap: 6px;
+  font-size: 0.8rem;
   font-weight: 600;
+  color: var(--muted);
   flex: 1;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 label.inline {
@@ -84,27 +141,37 @@ label.inline {
   flex-wrap: wrap;
 }
 
+.row > label:first-child {
+  flex-basis: 100%;
+}
+
 .row .narrow {
-  flex: 0 0 140px;
+  flex: 1 1 120px;
 }
 
 input,
 select,
 textarea {
   font: inherit;
+  font-size: 0.925rem;
   font-weight: 400;
-  padding: 8px 10px;
+  width: 100%;
+  min-width: 0; /* inputs have a built-in minimum width; let them shrink to fit */
+  padding: 9px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
+  border-radius: 8px;
+  background: #fbfcfe;
   color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: -1px;
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  background: var(--surface);
 }
 
 textarea {
@@ -114,23 +181,38 @@ textarea {
 .form-buttons {
   display: flex;
   gap: 8px;
+  margin-top: 4px;
+}
+
+.form-buttons button[type="submit"] {
+  flex: 1;
 }
 
 /* ---- Buttons --------------------------------------------------------------- */
 button {
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  padding: 8px 14px;
-  border-radius: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
   border: 1px solid var(--primary);
   background: var(--primary);
   color: #fff;
   cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
 }
 
 button:hover:not(:disabled) {
   background: var(--primary-hover);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--primary-soft);
+  outline-offset: 1px;
 }
 
 button:disabled {
@@ -155,29 +237,57 @@ button.danger {
 }
 
 button.danger:hover:not(:disabled) {
-  background: var(--error-bg);
+  background: var(--danger-soft);
+  border-color: var(--danger-soft);
+}
+
+td.actions button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
 }
 
 /* ---- Messages -------------------------------------------------------------- */
+/* Success notice: a small toast in the bottom-right corner. */
 .notice {
-  background: var(--success-bg);
-  color: var(--success-text);
-  padding: 10px 14px;
-  border-radius: var(--radius);
-  margin: 0 0 16px;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  font-size: 0.9rem;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.2);
+  animation: toast-in 0.2s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .errors {
   background: var(--error-bg);
   color: var(--error-text);
-  padding: 10px 14px 10px 32px;
-  border-radius: 6px;
-  margin: 0 0 12px;
-  font-size: 0.875rem;
+  border-left: 3px solid var(--danger);
+  padding: 10px 14px 10px 30px;
+  border-radius: 8px;
+  margin: 0 0 14px;
+  font-size: 0.85rem;
 }
 
 .muted {
   color: var(--muted);
+}
+
+#list-message {
+  text-align: center;
+  padding: 36px 16px;
+  margin: 0;
 }
 
 /* ---- Table ----------------------------------------------------------------- */
@@ -185,7 +295,7 @@ button.danger:hover:not(:disabled) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .list-header h2 {
@@ -205,16 +315,55 @@ table {
 th,
 td {
   text-align: left;
-  padding: 10px 8px;
+  padding: 12px 10px;
   border-bottom: 1px solid var(--border);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 th {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
+  background: var(--bg);
+}
+
+th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+thead th {
+  border-bottom: none;
+}
+
+tbody tr {
+  transition: background 0.1s;
+}
+
+tbody tr:hover {
+  background: #fafbff;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Column styling: ID muted, name bold, price emphasised. */
+td:nth-child(1) {
+  color: var(--muted);
+}
+
+td:nth-child(2) {
+  font-weight: 600;
+}
+
+td:nth-child(4) {
+  font-weight: 600;
 }
 
 .num {
@@ -231,12 +380,23 @@ td.actions button + button {
   margin-left: 6px;
 }
 
+/* Status pill with a coloured dot. */
 .badge {
-  display: inline-block;
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .badge-active {
@@ -256,7 +416,10 @@ td.actions button + button {
   align-items: center;
   gap: 12px;
   margin-top: 16px;
-  font-size: 0.875rem;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 /* Text for screen readers only */
