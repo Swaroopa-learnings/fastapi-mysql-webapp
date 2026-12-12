@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · Product Admin</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/login.js"></script>
+  </head>
+  <body class="login-page">
+    <main class="login-card card">
+      <div class="login-brand">
+        <span class="logo" aria-hidden="true">P</span>
+        <div>
+          <h1>Product Admin</h1>
+          <p class="muted">Sign in to manage your catalogue</p>
+        </div>
+      </div>
+
+      <p id="login-info" class="info" role="status" hidden></p>
+
+      <form id="login-form">
+        <label>
+          Email
+          <input name="email" type="email" required autocomplete="username" autofocus />
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" required autocomplete="current-password" />
+        </label>
+
+        <p id="login-error" class="errors" role="alert" hidden></p>
+
+        <button type="submit" class="full-width">Sign in</button>
+      </form>
+    </main>
+  </body>
+</html>

@@ -3,6 +3,7 @@
 // The rest of the frontend calls these functions and never uses fetch()
 // directly, so if a URL or the error format changes, only this file changes.
 
+import { clearToken, getToken, goToLogin } from "./auth.js";
 import { API_BASE_URL } from "./config.js";
 
 // An error the UI can show to the user. `messages` is a list of readable strings.
@@ -32,10 +33,18 @@ function errorMessages(body, status) {
   return [`Request failed (HTTP ${status})`];
 }
 
-async function request(path, { method = "GET", body } = {}) {
-  const options = { method };
+// `redirectOn401`: normally a 401 means the token is missing, expired or
+// invalid, so we clear it and send the user to the login page. The login
+// request turns this off: there, 401 just means "wrong email or password".
+async function request(path, { method = "GET", body, redirectOn401 = true } = {}) {
+  const headers = {};
+  const token = getToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const options = { method, headers };
   if (body !== undefined) {
-    options.headers = { "Content-Type": "application/json" };
+    headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
 
@@ -55,12 +64,30 @@ async function request(path, { method = "GET", body } = {}) {
   }
 
   const data = await response.json().catch(() => null);
+  if (response.status === 401 && redirectOn401) {
+    clearToken();
+    goToLogin("expired");
+  }
   if (!response.ok) {
     throw new ApiError(response.status, errorMessages(data, response.status));
   }
   return data;
 }
 
+// ---- Auth ----
+export function login(email, password) {
+  return request("/auth/login", {
+    method: "POST",
+    body: { email, password },
+    redirectOn401: false,
+  });
+}
+
+export function getCurrentUser() {
+  return request("/auth/me");
+}
+
+// ---- Products ----
 export function listProducts({ status, limit, offset }) {
   const params = new URLSearchParams({ limit, offset });
   if (status) {

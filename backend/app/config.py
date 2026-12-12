@@ -4,6 +4,7 @@ Every other module should import `settings` from here instead of reading
 environment variables directly, so all configuration lives in one place.
 """
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +21,13 @@ class Settings(BaseSettings):
     # Comma-separated, e.g. "http://localhost:5500,https://shop.example.com".
     # An origin is scheme + host + port, so localhost and 127.0.0.1 are different.
     CORS_ORIGINS: str = "http://localhost:5500,http://127.0.0.1:5500"
+
+    # JWT signing. Anyone with the secret key can create valid tokens, so it must
+    # be long, random, and kept out of git. Generate one with:
+    #   python -c "import secrets; print(secrets.token_urlsafe(48))"
+    JWT_SECRET_KEY: str = Field(min_length=32)  # no default: the app won't start without it
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
     @property
     def cors_origins_list(self) -> list[str]:

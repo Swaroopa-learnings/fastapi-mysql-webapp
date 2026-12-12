@@ -62,3 +62,42 @@ class ProductOut(ProductBase):
     """Response body: a product as stored in the database."""
 
     id: int
+
+
+# ---- Auth --------------------------------------------------------------------
+UserRole = Literal["admin", "customer"]  # must match the ENUM in sql/schema.sql
+
+# A simple shape check (something@something.tld). Full email validation needs an
+# extra package; this is enough to catch typos.
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+
+class LoginRequest(BaseModel):
+    """Request body for POST /auth/login."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    email: str = Field(max_length=255, pattern=EMAIL_PATTERN)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def lowercase_email(cls, value: str) -> str:
+        return value.lower()
+
+
+class Token(BaseModel):
+    """Response body for a successful login."""
+
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int  # seconds until the token expires
+
+
+class UserOut(BaseModel):
+    """A user as returned by the API. Never includes the password hash."""
+
+    id: int
+    email: str
+    role: UserRole
+    is_active: bool

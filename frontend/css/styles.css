@@ -422,6 +422,79 @@ td.actions button + button {
   color: var(--muted);
 }
 
+/* ---- Signed-in user (header) ----------------------------------------------- */
+.user-menu {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+/* A see-through button for use on the purple header. */
+button.ghost {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+button.ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+button.full-width {
+  width: 100%;
+}
+
+/* ---- Login page ------------------------------------------------------------ */
+body.login-page {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: linear-gradient(120deg, #4338ca, #6d28d9);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 32px 28px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.login-brand .logo {
+  background: var(--primary);
+  color: #fff;
+}
+
+.login-brand h1 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.login-brand p {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+}
+
+.info {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+}
+
+.login-card .errors {
+  padding-left: 14px;
+}
+
 /* Text for screen readers only */
 .visually-hidden {
   position: absolute;
