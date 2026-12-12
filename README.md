@@ -27,10 +27,12 @@ fastapi-mysql-webapp/
 │   │       ├── __init__.py    # Marks routers/ as a Python package
 │   │       ├── auth.py        # /api/v1/auth/login and /api/v1/auth/me
 │   │       └── products.py    # CRUD endpoints for /api/v1/products (writes are admin-only)
+│   ├── alembic/
+│   │   ├── env.py             # Alembic connection setup using backend/.env
+│   │   └── versions/          # Versioned database schema migrations
+│   ├── alembic.ini            # Alembic configuration
 │   ├── scripts/
-│   │   └── create_user.py     # Command-line tool to create users (no sign-up page yet)
-│   ├── sql/
-│   │   └── schema.sql         # CREATE TABLE statements for the database
+│   │   └── create_user.py     # Separate CLI for provisioning admin/customer accounts
 │   ├── .env.example           # Template of required settings (copy to .env)
 │   ├── .env                   # Your local settings and password (git-ignored)
 │   └── requirements.txt       # Python dependencies
@@ -96,23 +98,31 @@ Edit `.env` and set:
 - `DB_PORT` (for example `3307` for the Docker command above) and `DB_PASSWORD`
 - `JWT_SECRET_KEY`: generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`
 
-**5. Create the tables**
+**5. Initialize Alembic for the database**
 
 ```bash
-# MySQL in Docker:
-docker exec -i fastapi-mysql mysql -u root -p product_db < sql/schema.sql
+# Existing database whose products/users tables match the initial migration:
+alembic stamp 0001_initial_schema
 
-# MySQL installed locally:
-mysql -u root -p product_db < sql/schema.sql
+# Brand-new, empty database instead:
+alembic upgrade head
 ```
 
-**6. Create an admin user**
+The Docker command creates `product_db` for you. If you use a local MySQL server and the database
+does not exist yet, create it with `mysql -u root -p -e "CREATE DATABASE product_db CHARACTER SET utf8mb4;"`.
+Stamping an existing database records the baseline revision without changing its tables or data.
+Only stamp after confirming its schema matches the initial migration; Alembic does not validate the
+schema when stamping.
+
+**6. Provision a user**
 
 ```bash
 source venv/bin/activate
 python -m scripts.create_user you@example.com              # asks for a password (min. 8 characters)
 python -m scripts.create_user someone@example.com --role customer
 ```
+
+There is no public signup or user-creation API. Create accounts through this separate CLI script.
 
 ## Run
 
@@ -143,6 +153,29 @@ Open **http://localhost:5500** and sign in with the user from step 6.
 | http://127.0.0.1:8000/db-health | Can the API reach MySQL? |
 
 Stop either server with `Ctrl+C`.
+
+## Database migrations
+
+Run Alembic commands from `backend/` with the virtual environment active and `.env` configured.
+For a database that already has the matching `products` and `users` tables, register the baseline
+once without running its table-creation operations:
+
+```bash
+alembic stamp 0001_initial_schema
+alembic current
+```
+
+For a brand-new, empty database, create the tables with `alembic upgrade head`. Run pending
+migrations before starting the API; migrations are not run automatically during startup.
+
+Schema changes are maintained as explicit migration operations because the application uses
+`mysql-connector` rather than SQLAlchemy ORM models:
+
+```bash
+alembic revision -m "describe the schema change"
+# Edit the generated file in alembic/versions/, including upgrade() and downgrade().
+alembic upgrade head
+```
 
 ## Configuration
 
