@@ -3,4 +3,5 @@ uvicorn
 mysql-connector-python
 pydantic
 pydantic-settings
-python-jose[cryptography]
+PyJWT
+pwdlib[argon2]

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import get_db, init_pool
-from app.routers import products
+from app.routers import auth, products
 
 API_PREFIX = "/api/v1"
 
@@ -30,11 +30,12 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],  # Authorization carries the JWT
 )
 
 # Business endpoints are versioned: /api/v1/products. A future /api/v2 can
 # change them without breaking clients still on v1.
+app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(products.router, prefix=API_PREFIX)
 
 

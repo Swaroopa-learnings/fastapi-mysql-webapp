@@ -43,6 +43,21 @@ def init_pool() -> None:
     )
 
 
+def connect():
+    """Open one standalone (non-pooled) connection.
+
+    For command-line scripts that run outside the web app, such as
+    scripts/create_user.py. The caller must close it.
+    """
+    return mysql.connector.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        database=settings.DB_NAME,
+    )
+
+
 def get_db():
     """FastAPI dependency: lend one pooled connection to a request.
 

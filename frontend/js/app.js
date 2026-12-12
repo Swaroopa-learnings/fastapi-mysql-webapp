@@ -2,6 +2,7 @@
 // All HTTP calls go through api.js.
 
 import * as api from "./api.js";
+import { logout, requireLogin } from "./auth.js";
 import { CURRENCY, LOCALE, PAGE_SIZE } from "./config.js";
 
 const priceFormat = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY });
@@ -26,6 +27,9 @@ const statusFilter = document.querySelector("#status-filter");
 const prevButton = document.querySelector("#prev-page");
 const nextButton = document.querySelector("#next-page");
 const pageLabel = document.querySelector("#page-label");
+const userMenu = document.querySelector("#user-menu");
+const userEmail = document.querySelector("#user-email");
+const logoutButton = document.querySelector("#logout-button");
 
 // ---- Messages --------------------------------------------------------------
 function showErrors(messages) {
@@ -232,6 +236,24 @@ nextButton.addEventListener("click", () => {
   loadProducts();
 });
 
+logoutButton.addEventListener("click", logout);
+
 // ---- Start -----------------------------------------------------------------
-setAddMode();
-loadProducts();
+// 1. No token at all? requireLogin() redirects to the login page.
+// 2. Token present: ask the API who it belongs to. If it's expired or invalid,
+//    api.js gets a 401 and redirects to the login page.
+async function start() {
+  if (!requireLogin()) return;
+  try {
+    const user = await api.getCurrentUser();
+    userEmail.textContent = `${user.email} · ${user.role}`;
+    userMenu.hidden = false;
+  } catch (error) {
+    if (error instanceof api.ApiError && error.status === 401) return; // redirecting
+    showNotice(messagesFrom(error).join(" "));
+  }
+  setAddMode();
+  loadProducts();
+}
+
+start();

@@ -1,10 +1,13 @@
 """CRUD endpoints for products.
 
-    POST   /products         create
-    GET    /products         list (optional ?status=, ?limit=, ?offset=)
-    GET    /products/{id}    read one
-    PATCH  /products/{id}    partial update
-    DELETE /products/{id}    delete
+    POST   /products         create          (admin)
+    GET    /products         list            (public; optional ?status=, ?limit=, ?offset=)
+    GET    /products/{id}    read one        (public)
+    PATCH  /products/{id}    partial update  (admin)
+    DELETE /products/{id}    delete          (admin)
+
+Reads are public so a future shop page can show products to everyone. Writes
+require an admin token; see app/dependencies.py.
 
 All SQL uses %s placeholders: the driver sends values separately from the
 query text, so user input can never change the SQL itself (no SQL injection).
@@ -12,8 +15,8 @@ query text, so user input can never change the SQL itself (no SQL injection).
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
-
 from app.database import get_db
+from app.dependencies import require_admin
 from app.schemas import ProductCreate, ProductOut, ProductStatus, ProductUpdate
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -21,6 +24,10 @@ router = APIRouter(prefix="/products", tags=["products"])
 COLUMNS = "id, name, description, price, status"
 
 ProductId = Path(ge=1, description="Product id")
+
+# Added to write endpoints: the request is rejected with 401/403 before the
+# endpoint runs unless it carries a valid admin token.
+ADMIN_ONLY = [Depends(require_admin)]
 
 
 def _get_product_or_404(conn, product_id: int) -> dict:
@@ -33,7 +40,7 @@ def _get_product_or_404(conn, product_id: int) -> dict:
     return row
 
 
-@router.post("", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=ProductOut, status_code=status.HTTP_201_CREATED, dependencies=ADMIN_ONLY)
 def create_product(product: ProductCreate, conn=Depends(get_db)):
     cursor = conn.cursor()
     cursor.execute(
@@ -75,7 +82,7 @@ def get_product(product_id: int = ProductId, conn=Depends(get_db)):
     return _get_product_or_404(conn, product_id)
 
 
-@router.patch("/{product_id}", response_model=ProductOut)
+@router.patch("/{product_id}", response_model=ProductOut, dependencies=ADMIN_ONLY)
 def update_product(product: ProductUpdate, product_id: int = ProductId, conn=Depends(get_db)):
     _get_product_or_404(conn, product_id)
 
@@ -97,7 +104,7 @@ def update_product(product: ProductUpdate, product_id: int = ProductId, conn=Dep
     return _get_product_or_404(conn, product_id)
 
 
-@router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=ADMIN_ONLY)
 def delete_product(product_id: int = ProductId, conn=Depends(get_db)):
     cursor = conn.cursor()
     cursor.execute("DELETE FROM products WHERE id = %s", (product_id,))
