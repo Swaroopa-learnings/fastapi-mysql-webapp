@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_validator
 
-# Must match the ENUM in sql/schema.sql.
+# Must match the ENUM in alembic/versions/0001_initial_schema.py.
 ProductStatus = Literal["active", "inactive"]
 
 # Decimal keeps money exact in Python (0.1 + 0.2 == 0.3). Constraints mirror
@@ -65,7 +65,7 @@ class ProductOut(ProductBase):
 
 
 # ---- Auth --------------------------------------------------------------------
-UserRole = Literal["admin", "customer"]  # must match the ENUM in sql/schema.sql
+UserRole = Literal["admin", "customer"]  # must match the ENUM in the initial Alembic migration
 
 # A simple shape check (something@something.tld). Full email validation needs an
 # extra package; this is enough to catch typos.
